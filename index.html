@@ -42,6 +42,7 @@ video {
   width: 100%;
   display: block;
   aspect-ratio: 16 / 9;
+  object-fit: contain;
   background: black;
   border-radius: 8px;
 }
@@ -108,9 +109,12 @@ button:hover {
 
   <video
     id="videoPlayer"
+    autoplay
+    muted
+    loop
     controls
     playsinline
-    preload="metadata">
+    preload="auto">
     Your browser does not support video playback.
   </video>
 
@@ -129,7 +133,7 @@ button:hover {
 
   </div>
 
-  <p id="status">Online video link ready</p>
+  <p id="status">Loading video...</p>
 
 </div>
 
@@ -144,26 +148,41 @@ const videoFile = "colddrinks.mp4";
 const hostingDomain =
   "https://video-library-eight-lake.vercel.app";
 
-// Permanent online video URL
 const videoLink =
   `${hostingDomain}/videos/${videoFile}`;
 
 // =====================================
-// LOAD VIDEO
+// LOAD AND AUTOPLAY VIDEO
 // =====================================
 
 const player = document.getElementById("videoPlayer");
+const status = document.getElementById("status");
 
 player.src = videoLink;
+player.muted = true;
+player.loop = true;
+player.autoplay = true;
 
-player.addEventListener("error", () => {
-  document.getElementById("status").textContent =
-    "Video could not load. Check the online video URL.";
+player.addEventListener("loadeddata", () => {
+  status.textContent = "Video playing in continuous loop";
+  player.play().catch(() => {
+    status.textContent = "Click play if autoplay is blocked.";
+  });
 });
 
-player.addEventListener("loadedmetadata", () => {
-  document.getElementById("status").textContent =
-    "Video ready to play";
+player.addEventListener("error", () => {
+  status.textContent =
+    "Video could not load. Check the video URL.";
+});
+
+player.addEventListener("playing", () => {
+  status.textContent = "Video playing in continuous loop";
+});
+
+player.addEventListener("pause", () => {
+  if (!player.ended) {
+    status.textContent = "Video paused";
+  }
 });
 
 // =====================================
@@ -193,7 +212,7 @@ async function copyVideoLink() {
 
   button.textContent = "Copied!";
 
-  document.getElementById("status").textContent =
+  status.textContent =
     "Online video URL copied successfully.";
 
   setTimeout(() => {
