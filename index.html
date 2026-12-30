@@ -76,6 +76,25 @@ button:hover {
   background: #c5ef4b;
 }
 
+#status {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #aaa;
+}
+
+@media (max-width: 480px) {
+  body {
+    padding: 25px 15px;
+  }
+
+  .link-box {
+    flex-direction: column;
+  }
+
+  button {
+    width: 100%;
+  }
+}
 </style>
 </head>
 
@@ -92,6 +111,7 @@ button:hover {
     controls
     playsinline
     preload="metadata">
+    Your browser does not support video playback.
   </video>
 
   <div class="link-box">
@@ -100,6 +120,7 @@ button:hover {
       id="videoName"
       value="colddrinks.mp4"
       readonly
+      aria-label="Video filename"
     >
 
     <button id="copyButton" onclick="copyVideoLink()">
@@ -108,42 +129,77 @@ button:hover {
 
   </div>
 
+  <p id="status">Online video link ready</p>
+
 </div>
 
 <script>
 
-// Your video filename
+// =====================================
+// VIDEO CONFIGURATION
+// =====================================
+
 const videoFile = "colddrinks.mp4";
 
-// Automatically generate online URL
-const videoLink = new URL(
-  "videos/" + videoFile,
-  window.location.href
-).href;
+const hostingDomain =
+  "https://video-library-eight-lake.vercel.app";
 
-// Set video source
-document.getElementById("videoPlayer").src = videoLink;
+// Permanent online video URL
+const videoLink =
+  `${hostingDomain}/videos/${videoFile}`;
 
-// Copy complete online video URL
+// =====================================
+// LOAD VIDEO
+// =====================================
+
+const player = document.getElementById("videoPlayer");
+
+player.src = videoLink;
+
+player.addEventListener("error", () => {
+  document.getElementById("status").textContent =
+    "Video could not load. Check the online video URL.";
+});
+
+player.addEventListener("loadedmetadata", () => {
+  document.getElementById("status").textContent =
+    "Video ready to play";
+});
+
+// =====================================
+// COPY ONLINE VIDEO LINK
+// =====================================
+
 async function copyVideoLink() {
+
   const button = document.getElementById("copyButton");
 
   try {
+
     await navigator.clipboard.writeText(videoLink);
+
   } catch {
+
     const temp = document.createElement("textarea");
+
     temp.value = videoLink;
     document.body.appendChild(temp);
     temp.select();
+
     document.execCommand("copy");
     temp.remove();
+
   }
 
   button.textContent = "Copied!";
 
+  document.getElementById("status").textContent =
+    "Online video URL copied successfully.";
+
   setTimeout(() => {
     button.textContent = "Copy Link";
   }, 1800);
+
 }
 
 </script>
