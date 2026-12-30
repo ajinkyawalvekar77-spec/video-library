@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Library</title>
+
+<style>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: #101114;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 35px 7%;
+}
+
+h1 {
+  font-size: 30px;
+  margin-bottom: 30px;
+}
+
+.card {
+  max-width: 600px;
+  background: #1c1e23;
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.card h2 {
+  font-size: 19px;
+  margin-bottom: 15px;
+}
+
+video {
+  width: 100%;
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: black;
+  border-radius: 8px;
+}
+
+.link-box {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 12px;
+  background: #101114;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 6px;
+}
+
+button {
+  padding: 12px 17px;
+  background: #d7ff62;
+  color: #101114;
+  border: none;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #c5ef4b;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>My Video Library</h1>
+
+<div class="card">
+
+  <h2>colddrinks.mp4</h2>
+
+  <video
+    id="videoPlayer"
+    controls
+    playsinline
+    preload="metadata">
+  </video>
+
+  <div class="link-box">
+
+    <input
+      id="videoName"
+      value="colddrinks.mp4"
+      readonly
+    >
+
+    <button id="copyButton" onclick="copyVideoLink()">
+      Copy Link
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+// Your video filename
+const videoFile = "colddrinks.mp4";
+
+// Automatically generate online URL
+const videoLink = new URL(
+  "videos/" + videoFile,
+  window.location.href
+).href;
+
+// Set video source
+document.getElementById("videoPlayer").src = videoLink;
+
+// Copy complete online video URL
+async function copyVideoLink() {
+  const button = document.getElementById("copyButton");
+
+  try {
+    await navigator.clipboard.writeText(videoLink);
+  } catch {
+    const temp = document.createElement("textarea");
+    temp.value = videoLink;
+    document.body.appendChild(temp);
+    temp.select();
+    document.execCommand("copy");
+    temp.remove();
+  }
+
+  button.textContent = "Copied!";
+
+  setTimeout(() => {
+    button.textContent = "Copy Link";
+  }, 1800);
+}
+
+</script>
+
+</body>
+</html>
